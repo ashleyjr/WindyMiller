@@ -3,14 +3,56 @@ from FreeCAD import Vector
 import numpy as np
 from FreeCAD import Base
 
-STEPS       = 50
-OUT_RAD_BOT = 5
-OUT_RAD_TOP = 4
-IN_RAD_BOT  = 7
-IN_RAD_TOP  = 8
-IN_OFF      = -6
-HEIGHT      = 3
-THK         = 0.5
+STEPS       = 100
+DIFF        = 8
+OUT_RAD_BOT = 30
+OUT_RAD_TOP = OUT_RAD_BOT - DIFF
+IN_RAD_BOT  = 48
+IN_RAD_TOP  = IN_RAD_BOT + DIFF
+IN_OFF      = -40
+HEIGHT      = 10
+THK         = 2
+ARM_LEN     = 50
+ARM_THK     = 2
+ARM_WID     = 2.5
+MID_POS     = OUT_RAD_BOT - 10 
+HUB_LEN     = 10
+HUB_RAD     = 12
+HUB_THK     = 2
+HUB_CNT     = MID_POS-ARM_LEN-HUB_RAD+HUB_THK
+HUB_OFF     = 6
+
+hub_out = Part.makeCylinder(HUB_RAD, HUB_LEN, Vector(0, 0, 0))
+hub_in = Part.makeCylinder(HUB_RAD-HUB_THK, HUB_LEN, Vector(0, 0, 0))
+hub=hub_out.cut(hub_in)
+hub.translate(Base.Vector(HUB_CNT,0,0))
+hub.rotate(Base.Vector(0,0,0),Base.Vector(1,0,0),90)
+hub.translate(Base.Vector(0,0,HEIGHT/2))
+hub.translate(Base.Vector(0,HUB_LEN/2,0))
+
+p1 = App.Vector(HUB_CNT,         -HUB_LEN/2, HEIGHT/2)
+p2 = App.Vector(HUB_CNT+HUB_RAD, -HUB_LEN/2, (HEIGHT/2)+HUB_RAD-HUB_OFF)
+p3 = App.Vector(HUB_CNT+HUB_RAD, -HUB_LEN/2, (HEIGHT/2)+HUB_RAD)
+p4 = App.Vector(HUB_CNT-HUB_RAD, -HUB_LEN/2, (HEIGHT/2)+HUB_RAD)
+p5 = App.Vector(HUB_CNT-HUB_RAD, -HUB_LEN/2, (HEIGHT/2)-HUB_RAD)
+p6 = App.Vector(HUB_CNT+HUB_RAD, -HUB_LEN/2, (HEIGHT/2)-HUB_RAD)
+p7 = App.Vector(HUB_CNT+HUB_RAD, -HUB_LEN/2, (HEIGHT/2)-HUB_RAD+HUB_OFF)
+wire = Part.makePolygon([p1, p2, p3, p4, p5, p6, p7, p1])
+face = Part.Face(wire)
+hub_cut = face.extrude(App.Vector(0, HUB_LEN, 0))
+hub=hub.cut(hub_cut)
+
+
+
+
+# Arm
+p1 = App.Vector(MID_POS-ARM_LEN, -ARM_THK/2, (HEIGHT/2)+(ARM_WID/2))
+p2 = App.Vector(MID_POS-ARM_LEN, -ARM_THK/2, (HEIGHT/2)-(ARM_WID/2))
+p3 = App.Vector(MID_POS,         -ARM_THK/2, 0)
+p4 = App.Vector(MID_POS,         -ARM_THK/2, HEIGHT)
+wire = Part.makePolygon([p1, p2, p3, p4, p1])
+face = Part.Face(wire)
+arm = face.extrude(App.Vector(0, ARM_THK, 0))
 
 for out_n_in in [False, True]:
    
@@ -41,5 +83,8 @@ for out_n_in in [False, True]:
       scoop = shell
    else:
       scoop=scoop.cut(shell)
+      arm=arm.cut(shell)
 
+Part.show(hub)
+Part.show(arm)
 Part.show(scoop)
