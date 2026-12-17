@@ -3,7 +3,7 @@ from FreeCAD import Vector
 import numpy as np
 from FreeCAD import Base
 
-STEPS       = 30
+STEPS       = 100
 DIFF        = 10
 OUT_RAD_BOT = 30
 OUT_RAD_TOP = OUT_RAD_BOT - DIFF
@@ -16,11 +16,11 @@ ARM_LEN     = 50
 ARM_THK     = 2
 ARM_WID     = 2.5
 MID_POS     = OUT_RAD_BOT - 10 
-HUB_LEN     = 10
+HUB_LEN     = 8
 HUB_RAD     = 12
-HUB_THK     = 2
+HUB_THK     = 1.7
 HUB_CNT     = MID_POS-ARM_LEN-HUB_RAD+HUB_THK
-HUB_OFF     = 8
+HUB_OFF     = 9.5
 
 # Arch to go in the hub
 hub_out = Part.makeCylinder(HUB_RAD, HUB_LEN, Vector(0, 0, 0))
